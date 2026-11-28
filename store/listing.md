@@ -63,7 +63,7 @@ If you add ads, analytics, accounts or online play, update the "No data collecte
 
 **Age rating:** Answer the questionnaire honestly. "Alcohol, Tobacco, or Drug Use or References" applies, so expect the 18+ rating.
 
-**App Privacy:** "Data Not Collected."
+**App Privacy:** "Data Not Collected." The in-app problem reporter only saves a log on the device and sends it when the user taps Send report and chooses where it goes, so nothing is transmitted automatically. If you want to be extra careful, read Apple's definition of "collect" in the App Privacy section before answering.
 
 **Support URL / Privacy Policy URL:** required. See the to-do list at the bottom.
 
@@ -86,7 +86,7 @@ If you add ads, analytics, accounts or online play, update the "No data collecte
 
 **Content rating (IARC questionnaire):** Say the app references alcohol. Expect a Mature 17+ (ESRB) or PEGI 18-style result.
 
-**Data safety:** No data collected, no data shared. (The app has no network code, accounts, ads or analytics.)
+**Data safety:** No data collected, no data shared. (The app has no network code, accounts, ads or analytics. The problem report is user-initiated and shared through the system share sheet.)
 
 **Ads:** No.
 

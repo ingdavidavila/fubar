@@ -2,6 +2,7 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import type { DrawResult } from './engine/types';
+import { logError } from './reporter';
 
 type SoundName = 'flip' | 'drink' | 'waterfall' | 'blip' | 'gameover';
 
@@ -29,12 +30,14 @@ function play(name: SoundName) {
     const p = (players[name] ??= createAudioPlayer(SOURCES[name]));
     p.seekTo(0);
     p.play();
-  } catch {}
+  } catch (e) {
+    logError('audio', e);
+  }
 }
 
 function haptic(fn: () => Promise<void>) {
   if (!hapticsOn || Platform.OS === 'web') return;
-  fn().catch(() => {});
+  fn().catch((e) => logError('haptics', e));
 }
 
 const impact = (style: Haptics.ImpactFeedbackStyle) => haptic(() => Haptics.impactAsync(style));

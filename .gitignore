@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local failure reports from scripts/run-logged.sh
+/build-logs

@@ -5,6 +5,8 @@ import { createGame, makePlayers } from './src/engine/game';
 import type { DrawResult, GameState, Group } from './src/engine/types';
 import { setHapticsOn, setSoundOn } from './src/feedback';
 import type { PlayerPref, SavedGame } from './src/save';
+import ErrorBoundary from './src/components/ErrorBoundary';
+import { installGlobalHandlers, setContext } from './src/reporter';
 import GameScreen from './src/screens/GameScreen';
 import SetupScreen from './src/screens/SetupScreen';
 import { clearSavedGame, loadPrefs, loadSavedGame, saveGame, savePrefs } from './src/storage';
@@ -16,10 +18,28 @@ type Screen =
   | { name: 'game'; game: GameState; result: DrawResult | null }
   | { name: 'over' };
 
+installGlobalHandlers();
+
+function describeGame(g: GameState): string {
+  return `${g.players.length} players, ${g.deck.length} cards left, kings ${g.kingsDrawn}/${g.config.kingsToEnd}`;
+}
+
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
+  );
+}
+
+function AppContent() {
   const [screen, setScreen] = useState<Screen>({ name: 'loading' });
   const [saved, setSaved] = useState<SavedGame | null>(null);
   const [players, setPlayers] = useState<PlayerPref[]>([]);
+
+  useEffect(() => {
+    setContext({ Screen: screen.name });
+  }, [screen.name]);
 
   useEffect(() => {
     (async () => {
@@ -40,11 +60,15 @@ export default function App() {
     setSaved(null);
     savePrefs(entries, true);
     saveGame(game, null); // replaces any older save
+    setContext({ Game: describeGame(game) });
     setScreen({ name: 'game', game, result: null });
   };
 
   const resume = () => {
-    if (saved) setScreen({ name: 'game', game: saved.state, result: saved.result });
+    if (saved) {
+      setContext({ Game: describeGame(saved.state) });
+      setScreen({ name: 'game', game: saved.state, result: saved.result });
+    }
   };
 
   const discard = () => {
@@ -54,6 +78,7 @@ export default function App() {
 
   const onProgress = (state: GameState, result: DrawResult) => {
     saveGame(state, result);
+    setContext({ Game: describeGame(state) });
     setSaved({ version: 1, savedAt: Date.now(), state, result });
   };
 

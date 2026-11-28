@@ -30,7 +30,10 @@
     "build:ios": "eas build --platform ios --profile preview",
     "build:all": "eas build --platform all --profile production",
     "submit:android": "eas submit --platform android --profile production",
-    "submit:ios": "eas submit --platform ios --profile production"
+    "submit:ios": "eas submit --platform ios --profile production",
+    "logged": "scripts/run-logged.sh",
+    "ios:release": "scripts/run-logged.sh npx expo run:ios --device --configuration Release",
+    "ios:debug": "scripts/run-logged.sh npx expo run:ios --device"
   },
   "private": true
 }

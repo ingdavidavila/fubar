@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import ReportModal from '../components/ReportModal';
 import RulesModal from '../components/RulesModal';
+import { getEntries } from '../reporter';
 import { RECOMMENDED_MIN_PLAYERS } from '../engine/game';
 import type { Group } from '../engine/types';
 import type { SavedGame } from '../save';
@@ -37,6 +39,11 @@ export default function SetupScreen({
   const canStart = filled.length >= 2;
 
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [errorCount, setErrorCount] = useState(0);
+  useEffect(() => {
+    getEntries().then((e) => setErrorCount(e.length)).catch(() => {});
+  }, [reportOpen]);
 
   return (
     <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
@@ -96,6 +103,12 @@ export default function SetupScreen({
       >
         <Text style={s.startText}>{saved ? 'Start new game' : 'Start game'}</Text>
       </Pressable>
+      <Pressable onPress={() => setReportOpen(true)} style={s.reportLink}>
+        <Text style={s.reportLinkText}>
+          Report a problem{errorCount > 0 ? ` (${errorCount} logged)` : ''}
+        </Text>
+      </Pressable>
+      <ReportModal visible={reportOpen} onClose={() => setReportOpen(false)} />
       <Text style={s.legal}>18+ only. Drink responsibly. Never drink and drive.</Text>
     </ScrollView>
   );
@@ -125,5 +138,7 @@ const s = StyleSheet.create({
   discard: { color: colors.muted, textAlign: 'center', textDecorationLine: 'underline', paddingTop: 4 },
   rulesLink: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.accent2 },
   rulesLinkText: { color: colors.accent2, fontSize: 14, fontWeight: '600' },
+  reportLink: { alignSelf: 'center', paddingVertical: 8 },
+  reportLinkText: { color: colors.muted, fontSize: 14, textDecorationLine: 'underline' },
   legal: { color: colors.muted, textAlign: 'center', fontSize: 12, marginTop: 12 },
 });
