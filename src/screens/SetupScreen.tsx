@@ -17,6 +17,12 @@ const GROUPS: { value: Group; label: string }[] = [
   { value: 'everyone', label: 'Everyone' },
 ];
 
+const START_STEPS = [
+  'Type a name for each player, in seating order. You need at least 2 (6 or more is best).',
+  'Pick Male, Female or Everyone for each player. Jack makes Male players drink, Queen makes Female players drink, and Everyone drinks on both.',
+  'Tap Start game at the bottom, then pass the phone and draw a card on your turn.',
+];
+
 export default function SetupScreen({
   initialPlayers,
   saved,
@@ -69,9 +75,15 @@ export default function SetupScreen({
         <Text style={s.rulesLinkText}>How to play</Text>
       </Pressable>
       <RulesModal visible={rulesOpen} onClose={() => setRulesOpen(false)} />
-      <Text style={s.hint}>
-        Type a name for each player, in seating order. Jack makes Male players drink, Queen makes Female players drink. Everyone drinks on both.
-      </Text>
+      <View style={s.banner} accessibilityRole="summary" accessibilityLabel="How to start the game">
+        <Text style={s.bannerTitle}>How to start</Text>
+        {START_STEPS.map((t, i) => (
+          <View key={i} style={s.stepRow}>
+            <Text style={s.stepNum}>{i + 1}</Text>
+            <Text style={s.stepText}>{t}</Text>
+          </View>
+        ))}
+      </View>
       {entries.map((e, i) => (
         <View key={i} style={s.row}>
           <View style={s.nameRow}>
@@ -139,7 +151,11 @@ const s = StyleSheet.create({
   wrap: { padding: 20, paddingTop: 60, gap: 12, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   title: { color: colors.accent, fontSize: 56, fontWeight: '900', textAlign: 'center', letterSpacing: 4 },
   tag: { color: colors.accent2, textAlign: 'center', fontSize: 13, marginBottom: 8 },
-  hint: { color: colors.muted, textAlign: 'center', marginBottom: 8 },
+  banner: { backgroundColor: colors.panel, borderRadius: 14, borderLeftWidth: 4, borderLeftColor: colors.accent, padding: 14, gap: 8, marginBottom: 8 },
+  bannerTitle: { color: colors.accent, fontSize: 16, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
+  stepRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  stepNum: { color: colors.onAccent, backgroundColor: colors.accent, width: 22, height: 22, borderRadius: 11, textAlign: 'center', lineHeight: 22, fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  stepText: { color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 },
   row: { backgroundColor: colors.panel, borderRadius: 12, padding: 10, gap: 8 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, color: colors.text, fontSize: 18, paddingVertical: 6 },
