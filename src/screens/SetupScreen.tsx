@@ -18,7 +18,7 @@ const GROUPS: { value: Group; label: string }[] = [
 ];
 
 const START_STEPS = [
-  'Type a name for each player, in seating order. You need at least 2 (6 or more is best).',
+  'Type a name for each player, in seating order. You need at least 2 (6 or more is best). Tap Remove to delete a player.',
   'Pick Male, Female or Everyone for each player. Jack makes Male players drink, Queen makes Female players drink, and Everyone drinks on both.',
   'Tap Start game at the bottom, then pass the phone and draw a card on your turn.',
 ];
@@ -43,6 +43,7 @@ export default function SetupScreen({
   });
   const update = (i: number, patch: Partial<Entry>) =>
     setEntries((e) => e.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const canRemove = entries.length > MIN_ROWS;
   const filled = entries.filter((e) => e.name.trim().length > 0);
   const { canStart, message } = setupStatus(entries.map((e) => e.name));
 
@@ -95,16 +96,15 @@ export default function SetupScreen({
               onChangeText={(t) => update(i, { name: t })}
               maxLength={16}
             />
-            {entries.length > MIN_ROWS && (
-              <Pressable
-                onPress={() => setEntries((list) => removeRow(list, i))}
-                hitSlop={10}
-                accessibilityLabel={`Remove player ${i + 1}`}
-                style={s.remove}
-              >
-                <Text style={s.removeText}>✕</Text>
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => setEntries((list) => removeRow(list, i))}
+              disabled={!canRemove}
+              hitSlop={8}
+              accessibilityLabel={`Remove player ${i + 1}`}
+              style={[s.remove, !canRemove && { opacity: 0.3 }]}
+            >
+              <Text style={s.removeText}>Remove</Text>
+            </Pressable>
           </View>
           <View style={s.groups}>
             {GROUPS.map((g) => (
@@ -158,9 +158,9 @@ const s = StyleSheet.create({
   stepText: { color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 },
   row: { backgroundColor: colors.panel, borderRadius: 12, padding: 10, gap: 8 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, color: colors.text, fontSize: 18, paddingVertical: 6 },
-  remove: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
-  removeText: { color: colors.muted, fontSize: 16, fontWeight: '700' },
+  input: { flex: 1, minWidth: 0, color: colors.text, fontSize: 18, paddingVertical: 6 },
+  remove: { flexShrink: 0, borderWidth: 1.5, borderColor: colors.red, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 12 },
+  removeText: { color: '#ff6b6b', fontWeight: '800', fontSize: 14 },
   groups: { flexDirection: 'row', gap: 8 },
   chip: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: colors.muted },
   chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
