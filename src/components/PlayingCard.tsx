@@ -29,6 +29,11 @@ export function CardFace({ card, width }: { card: Card; width: number }) {
   const idxFont = width * 0.17;
   const pip = width * 0.2;
   const area = { x: width * 0.26, y: height * 0.12, w: width * 0.48, h: height * 0.76 };
+  // Face card frame, centred on the card both ways.
+  const frameW = width * 0.46;
+  const frameH = height * 0.68;
+  const letter = width * 0.34;
+  const pad = width * 0.045;
   const isFace = card.rank === 'J' || card.rank === 'Q' || card.rank === 'K';
 
   const Index = ({ flipped }: { flipped?: boolean }) => (
@@ -50,13 +55,28 @@ export function CardFace({ card, width }: { card: Card; width: number }) {
       {isFace ? (
         <View
           style={{
-            position: 'absolute', left: width * 0.3, top: area.y + height * 0.04, width: width * 0.4, height: area.h - height * 0.08,
-            borderWidth: 2, borderColor: ink, borderRadius: 6, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6,
+            position: 'absolute',
+            left: (width - frameW) / 2,
+            top: (height - frameH) / 2,
+            width: frameW,
+            height: frameH,
+            borderWidth: 2,
+            borderColor: ink,
+            borderRadius: 6,
           }}
         >
-          <Text style={{ color: ink, fontSize: pip }}>{sym}</Text>
-          <Text style={{ color: ink, fontSize: width * 0.42, fontWeight: '900' }}>{card.rank}</Text>
-          <Text style={{ color: ink, fontSize: pip, transform: [{ rotate: '180deg' }] }}>{sym}</Text>
+          {/* Letter is centred in the frame on its own; the suits sit in the top and bottom corners. */}
+          <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+            <Text style={{ color: ink, fontSize: letter, lineHeight: letter * 1.15, fontWeight: '900', textAlign: 'center', includeFontPadding: false }}>
+              {card.rank}
+            </Text>
+          </View>
+          <Text style={{ position: 'absolute', top: pad, left: 0, right: 0, textAlign: 'center', color: ink, fontSize: pip, lineHeight: pip * 1.2, includeFontPadding: false }}>
+            {sym}
+          </Text>
+          <Text style={{ position: 'absolute', bottom: pad, left: 0, right: 0, textAlign: 'center', color: ink, fontSize: pip, lineHeight: pip * 1.2, includeFontPadding: false, transform: [{ rotate: '180deg' }] }}>
+            {sym}
+          </Text>
         </View>
       ) : (
         (PIPS[card.rank] ?? []).map(([x, y], i) => {
