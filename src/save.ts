@@ -47,7 +47,8 @@ function validState(s: unknown): s is GameState {
 
 function validResult(r: unknown, state: GameState): r is DrawResult {
   if (!isObj(r) || !isCard(r.card) || !isObj(r.drawer)) return false;
-  return state.players.some((p) => p.id === r.drawer.id) &&
+  // The last drawer may have been removed from the game since, so don't require them in state.players.
+  return typeof r.drawer.id === 'string' && typeof r.drawer.name === 'string' &&
     Array.isArray(r.drinkers) && Array.isArray(r.waterfallOrder) && typeof r.gameOver === 'boolean';
 }
 

@@ -76,7 +76,7 @@ function AppContent() {
     clearSavedGame();
   };
 
-  const onProgress = (state: GameState, result: DrawResult) => {
+  const onProgress = (state: GameState, result: DrawResult | null) => {
     saveGame(state, result);
     setContext({ Game: describeGame(state) });
     setSaved({ version: 1, savedAt: Date.now(), state, result });

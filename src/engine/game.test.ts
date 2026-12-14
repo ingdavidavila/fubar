@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDeck } from './cards';
-import { createGame, drawCard, makePlayers, mulberry32, shuffle } from './game';
+import { createGame, currentPlayer, drawCard, makePlayers, mulberry32, removePlayer, shuffle } from './game';
 import type { Card, GameState, Rank } from './types';
 
 const players = makePlayers([
@@ -126,5 +126,46 @@ describe('game end', () => {
     s = { ...s, deck: s.deck.filter((c) => c.rank !== 'K').slice(0, 2) };
     s = drawCard(s).state;
     expect(drawCard(s).result.gameOver).toBe(true);
+  });
+});
+
+describe('removePlayer', () => {
+  const start = () => createGame(players, mulberry32(1)); // Ann, Bob, Cy, Di, Ed, Flo
+  it('removes someone and keeps the deck', () => {
+    const s = start();
+    const t = removePlayer(s, 'p2');
+    expect(t.players.map((p) => p.name)).toEqual(['Ann', 'Cy', 'Di', 'Ed', 'Flo']);
+    expect(t.deck).toBe(s.deck);
+  });
+  it('keeps the same next drawer when someone earlier leaves', () => {
+    let s = start();
+    s = drawCard(drawCard(drawCard(s).state).state).state; // next is Di (index 3)
+    expect(currentPlayer(s).name).toBe('Di');
+    expect(currentPlayer(removePlayer(s, 'p1')).name).toBe('Di');
+  });
+  it('hands the turn to the next player when the next drawer leaves', () => {
+    let s = drawCard(start()).state; // next is Bob
+    expect(currentPlayer(removePlayer(s, 'p2')).name).toBe('Cy');
+  });
+  it('wraps around when the last player is next and leaves', () => {
+    let s = start();
+    for (let i = 0; i < 5; i++) s = drawCard(s).state; // next is Flo
+    expect(currentPlayer(removePlayer(s, 'p6')).name).toBe('Ann');
+  });
+  it('clears the Thumbmaster if they leave', () => {
+    const s = drawCard(rigged(['7'])).state;
+    expect(s.thumbmasterId).toBe('p1');
+    expect(removePlayer(s, 'p1').thumbmasterId).toBeNull();
+  });
+  it('never goes below 2 players and ignores unknown ids', () => {
+    let s = start();
+    for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) s = removePlayer(s, id);
+    expect(s.players).toHaveLength(2);
+    expect(removePlayer(s, 'p6')).toBe(s);
+    expect(removePlayer(s, 'nope')).toBe(s);
+  });
+  it('a later draw still works after removals', () => {
+    const s = removePlayer(drawCard(start()).state, 'p3');
+    expect(() => drawCard(s)).not.toThrow();
   });
 });

@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { CARD_ASPECT, CardBack, CardFace } from '../components/PlayingCard';
 import { gameLayout } from '../layout';
+import PlayersModal from '../components/PlayersModal';
 import RulesModal from '../components/RulesModal';
-import { currentPlayer, drawCard } from '../engine/game';
+import { currentPlayer, drawCard, removePlayer } from '../engine/game';
 import { isSoundOn, onDrawStart, onReveal, setHapticsOn, setSoundOn } from '../feedback';
 import type { DrawResult, GameState } from '../engine/types';
 import { colors } from '../theme';
@@ -52,7 +53,7 @@ export default function GameScreen({
 }: {
   initial: GameState;
   initialResult: DrawResult | null;
-  onProgress: (state: GameState, result: DrawResult) => void;
+  onProgress: (state: GameState, result: DrawResult | null) => void;
   onEnd: () => void;
   onQuit: () => void;
   onSoundChange: (on: boolean) => void;
@@ -61,6 +62,13 @@ export default function GameScreen({
   const [result, setResult] = useState<DrawResult | null>(initialResult);
   const [fx, setFx] = useState(isSoundOn());
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [playersOpen, setPlayersOpen] = useState(false);
+  const remove = (id: string) => {
+    const next = removePlayer(state, id);
+    if (next === state) return;
+    setState(next);
+    onProgress(next, result);
+  };
   const toggleFx = () => {
     const next = !fx;
     setFx(next);
@@ -99,12 +107,16 @@ export default function GameScreen({
           <Pressable onPress={toggleFx} accessibilityLabel={fx ? 'Mute sound and vibration' : 'Unmute sound and vibration'}>
             <Text style={s.fx}>{fx ? '🔊' : '🔇'}</Text>
           </Pressable>
+          <Pressable onPress={() => setPlayersOpen(true)} accessibilityLabel="Players" hitSlop={8}>
+            <Text style={s.fx}>👥</Text>
+          </Pressable>
           <Pressable onPress={() => setRulesOpen(true)} accessibilityLabel="Show rules">
             <Text style={s.help}>?</Text>
           </Pressable>
         </View>
         <Text style={s.meta}>Cards left: {state.deck.length} · Kings: {state.kingsDrawn}/{state.config.kingsToEnd}</Text>
       </View>
+      <PlayersModal visible={playersOpen} players={state.players} nextId={currentPlayer(state).id} onRemove={remove} onClose={() => setPlayersOpen(false)} />
       <RulesModal visible={rulesOpen} onClose={() => setRulesOpen(false)} kingsToEnd={state.config.kingsToEnd} />
       {thumb && <Text style={s.thumb}>👍 Thumbmaster: {thumb.name}</Text>}
 

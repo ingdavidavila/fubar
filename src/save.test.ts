@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, drawCard, makePlayers, mulberry32 } from './engine/game';
+import { createGame, drawCard, makePlayers, mulberry32, removePlayer } from './engine/game';
 import { decodePrefs, decodeSave, encodePrefs, encodeSave } from './save';
 
 const players = makePlayers([
@@ -62,10 +62,10 @@ describe('save / resume', () => {
     expect(tamper((o) => (o.state.config.kingsToEnd = 0))).toBeNull();
   });
 
-  it('rejects a result whose drawer is not in the game', () => {
+  it('rejects a result whose drawer is malformed', () => {
     const { s, result } = midGame();
     const o = JSON.parse(encodeSave(s, result));
-    o.result.drawer.id = 'ghost';
+    o.result.drawer = { name: 'no id' };
     expect(decodeSave(JSON.stringify(o))).toBeNull();
   });
 
@@ -83,5 +83,18 @@ describe('legacy groups', () => {
   it("reads an old 'other' player as 'everyone'", () => {
     const old = JSON.stringify({ version: 1, sound: true, players: [{ name: 'Cy', group: 'other' }] });
     expect(decodePrefs(old)?.players[0].group).toBe('everyone');
+  });
+});
+
+describe('saving after a player is removed', () => {
+  it('still loads when the last drawer has left the game', () => {
+    const g = createGame(makePlayers([
+      { name: 'Ann', group: 'girls' }, { name: 'Bob', group: 'guys' }, { name: 'Cy', group: 'everyone' },
+    ]), mulberry32(3));
+    const { state, result } = drawCard(g); // Ann drew
+    const after = removePlayer(state, result.drawer.id);
+    const loaded = decodeSave(encodeSave(after, result));
+    expect(loaded).not.toBeNull();
+    expect(loaded?.state.players.map((p) => p.name)).toEqual(['Bob', 'Cy']);
   });
 });

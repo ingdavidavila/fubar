@@ -48,6 +48,30 @@ export function createGame(
   };
 }
 
+export const MIN_PLAYERS = 2;
+
+/**
+ * Take a player out mid-game. Keeps the deck, the King count and everyone's
+ * turn order. Returns the same state if the player is unknown or only
+ * MIN_PLAYERS are left.
+ */
+export function removePlayer(state: GameState, playerId: string): GameState {
+  const idx = state.players.findIndex((p) => p.id === playerId);
+  if (idx === -1 || state.players.length <= MIN_PLAYERS) return state;
+  const players = state.players.filter((p) => p.id !== playerId);
+  // currentIndex is whoever draws next. Removing someone before them shifts
+  // everyone up; removing them hands the turn to the player after them.
+  let currentIndex = state.currentIndex;
+  if (idx < currentIndex) currentIndex -= 1;
+  currentIndex %= players.length;
+  return {
+    ...state,
+    players,
+    currentIndex,
+    thumbmasterId: state.thumbmasterId === playerId ? null : state.thumbmasterId,
+  };
+}
+
 export function currentPlayer(state: GameState): Player {
   return state.players[state.currentIndex];
 }
