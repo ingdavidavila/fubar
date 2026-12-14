@@ -44,8 +44,8 @@ export const CARD_RULES: Record<Rank, CardRule> = {
     effect: { type: 'miniGame', game: 'rhyme' },
   },
   '10': { rank: '10', name: 'Social', description: 'Everyone takes a drink.', effect: { type: 'everyone' } },
-  J: { rank: 'J', name: 'Guys Drink', description: 'All the guys take a drink.', effect: { type: 'group', group: 'guys' } },
-  Q: { rank: 'Q', name: 'Girls Drink', description: 'All the girls take a drink.', effect: { type: 'group', group: 'girls' } },
+  J: { rank: 'J', name: 'Men Drink', description: 'All the men take a drink. Players set to Everyone drink too.', effect: { type: 'group', group: 'guys' } },
+  Q: { rank: 'Q', name: 'Women Drink', description: 'All the women take a drink. Players set to Everyone drink too.', effect: { type: 'group', group: 'girls' } },
   K: {
     rank: 'K',
     name: 'Waterfall',

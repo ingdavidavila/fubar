@@ -3,7 +3,9 @@ import type { Card, DrawResult, GameState, Group } from './engine/types';
 
 /** Pure (de)serialisation + validation for saved games and preferences. */
 export const SAVE_VERSION = 1;
-const GROUPS: Group[] = ['guys', 'girls', 'other'];
+const GROUPS: Group[] = ['guys', 'girls', 'everyone'];
+/** Older saves used 'other' (sat out Jack and Queen); it now means 'everyone'. */
+const migrate = (k: string, v: unknown) => (k === 'group' && v === 'other' ? 'everyone' : v);
 
 export interface SavedGame {
   version: number;
@@ -58,7 +60,7 @@ export function encodeSave(state: GameState, result: DrawResult | null, now = Da
 export function decodeSave(raw: string | null): SavedGame | null {
   if (!raw) return null;
   try {
-    const d = JSON.parse(raw);
+    const d = JSON.parse(raw, migrate);
     if (!isObj(d) || d.version !== SAVE_VERSION || !isInt(d.savedAt) || !validState(d.state)) return null;
     let result: DrawResult | null = null;
     if (d.result !== null && d.result !== undefined) {
@@ -79,7 +81,7 @@ export function encodePrefs(prefs: Omit<Prefs, 'version'>): string {
 export function decodePrefs(raw: string | null): Prefs | null {
   if (!raw) return null;
   try {
-    const d = JSON.parse(raw);
+    const d = JSON.parse(raw, migrate);
     if (!isObj(d) || d.version !== SAVE_VERSION || typeof d.sound !== 'boolean' || !Array.isArray(d.players)) return null;
     const players = d.players
       .filter((p: any) => isObj(p) && typeof p.name === 'string' && GROUPS.includes(p.group))

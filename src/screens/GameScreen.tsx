@@ -114,6 +114,12 @@ export default function GameScreen({
           sideBySide && { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 56 },
         ]}
       >
+        {result && !sideBySide && (
+          <Animated.View style={[s.info, tablet && s.infoTablet, { opacity: infoOpacity }]}>
+            <Text style={[s.name, tablet && s.nameTablet]}>{result.rule.name}</Text>
+            <Text style={[s.desc, tablet && s.descTablet]}>{result.rule.description}</Text>
+          </Animated.View>
+        )}
         <Pressable
           onPress={state.over ? undefined : draw}
           style={{ width: cardW, height: cardW * CARD_ASPECT, alignSelf: 'center' }}
@@ -133,8 +139,12 @@ export default function GameScreen({
         </Pressable>
         {result ? (
           <Animated.View style={[s.info, tablet && s.infoTablet, { opacity: infoOpacity }]}>
-            <Text style={[s.name, tablet && s.nameTablet]}>{result.rule.name}</Text>
-            <Text style={[s.desc, tablet && s.descTablet]}>{result.rule.description}</Text>
+            {sideBySide && (
+              <>
+                <Text style={[s.name, s.nameTablet]}>{result.rule.name}</Text>
+                <Text style={[s.desc, s.descTablet]}>{result.rule.description}</Text>
+              </>
+            )}
             {describe(result).map((l, i) => (
               <Text key={i} style={[s.line, tablet && s.lineTablet]}>{l}</Text>
             ))}

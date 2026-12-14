@@ -12,9 +12,9 @@ import { APP_NAME, APP_TAGLINE, colors } from '../theme';
 
 interface Entry { name: string; group: Group }
 const GROUPS: { value: Group; label: string }[] = [
-  { value: 'guys', label: 'Guys' },
-  { value: 'girls', label: 'Girls' },
-  { value: 'other', label: 'Other' },
+  { value: 'guys', label: 'Male' },
+  { value: 'girls', label: 'Female' },
+  { value: 'everyone', label: 'Everyone' },
 ];
 
 export default function SetupScreen({
@@ -32,7 +32,7 @@ export default function SetupScreen({
 }) {
   const [entries, setEntries] = useState<Entry[]>(() => {
     const base = initialPlayers.slice();
-    while (base.length < RECOMMENDED_MIN_PLAYERS) base.push({ name: '', group: 'other' });
+    while (base.length < RECOMMENDED_MIN_PLAYERS) base.push({ name: '', group: 'everyone' });
     return base;
   });
   const update = (i: number, patch: Partial<Entry>) =>
@@ -70,7 +70,7 @@ export default function SetupScreen({
       </Pressable>
       <RulesModal visible={rulesOpen} onClose={() => setRulesOpen(false)} />
       <Text style={s.hint}>
-        Type a name for each player, in seating order. The Jack makes Guys drink and the Queen makes Girls drink. Pick Other to sit those two out.
+        Type a name for each player, in seating order. Jack makes Male players drink, Queen makes Female players drink. Everyone drinks on both.
       </Text>
       {entries.map((e, i) => (
         <View key={i} style={s.row}>
@@ -107,7 +107,7 @@ export default function SetupScreen({
           </View>
         </View>
       ))}
-      <Pressable style={s.add} onPress={() => setEntries((e) => [...e, { name: '', group: 'other' }])}>
+      <Pressable style={s.add} onPress={() => setEntries((e) => [...e, { name: '', group: 'everyone' }])}>
         <Text style={s.addText}>+ Add player</Text>
       </Pressable>
       <Pressable onPress={() => setReportOpen(true)} style={s.reportLink}>

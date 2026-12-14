@@ -8,7 +8,7 @@ const players = makePlayers([
   { name: 'Bob', group: 'guys' },
   { name: 'Cy', group: 'guys' },
   { name: 'Di', group: 'girls' },
-  { name: 'Ed', group: 'other' },
+  { name: 'Ed', group: 'everyone' },
   { name: 'Flo', group: 'girls' },
 ]);
 
@@ -75,11 +75,11 @@ describe('card effects', () => {
     expect(result.toGive).toBe(5);
     expect(result.drinkers).toHaveLength(0);
   });
-  it('Jack: guys drink; Queen: girls drink; others never', () => {
+  it('Jack: male + everyone drink; Queen: female + everyone drink', () => {
     const j = drawCard(rigged(['J'])).result;
-    expect(j.drinkers.map((p) => p.name)).toEqual(['Bob', 'Cy']);
+    expect(j.drinkers.map((p) => p.name)).toEqual(['Bob', 'Cy', 'Ed']);
     const q = drawCard(rigged(['Q'])).result;
-    expect(q.drinkers.map((p) => p.name)).toEqual(['Ann', 'Di', 'Flo']);
+    expect(q.drinkers.map((p) => p.name)).toEqual(['Ann', 'Di', 'Ed', 'Flo']);
   });
   it('7: Thumbmaster is set and replaced by the next 7', () => {
     const a = drawCard(rigged(['7', '2', '7']));

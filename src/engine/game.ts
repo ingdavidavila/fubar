@@ -93,7 +93,7 @@ export function drawCard(state: GameState, rng: Rng = Math.random): { state: Gam
       toGive = effect.amount;
       break;
     case 'group':
-      drinkers = state.players.filter((p) => p.group === effect.group);
+      drinkers = state.players.filter((p) => p.group === effect.group || p.group === 'everyone');
       break;
     case 'thumbmaster':
       thumbmasterId = drawer.id;

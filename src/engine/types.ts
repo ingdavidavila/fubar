@@ -6,7 +6,8 @@ export interface Card {
   suit: Suit;
 }
 
-export type Group = 'guys' | 'girls' | 'other';
+/** Male drinks on Jack, Female on Queen, Everyone drinks on both. */
+export type Group = 'guys' | 'girls' | 'everyone';
 
 export interface Player {
   id: string;

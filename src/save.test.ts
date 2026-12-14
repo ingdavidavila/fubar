@@ -5,7 +5,7 @@ import { decodePrefs, decodeSave, encodePrefs, encodeSave } from './save';
 const players = makePlayers([
   { name: 'Ann', group: 'girls' },
   { name: 'Bob', group: 'guys' },
-  { name: 'Cy', group: 'other' },
+  { name: 'Cy', group: 'everyone' },
 ]);
 
 function midGame() {
@@ -76,5 +76,12 @@ describe('save / resume', () => {
     o.players.push({ name: 5, group: 'x' });
     expect(decodePrefs(JSON.stringify(o))?.players).toHaveLength(1);
     expect(decodePrefs('garbage')).toBeNull();
+  });
+});
+
+describe('legacy groups', () => {
+  it("reads an old 'other' player as 'everyone'", () => {
+    const old = JSON.stringify({ version: 1, sound: true, players: [{ name: 'Cy', group: 'other' }] });
+    expect(decodePrefs(old)?.players[0].group).toBe('everyone');
   });
 });

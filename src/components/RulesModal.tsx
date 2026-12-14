@@ -49,7 +49,7 @@ export default function RulesModal({
 
             <Text style={s.h}>Good to know</Text>
             <Text style={s.p}>
-              • Jack and Queen use the groups you pick in setup. Players set to “Other” skip both.{'\n'}
+              • Jack and Queen use the groups you pick in setup. Male drinks on the Jack, Female on the Queen, and Everyone drinks on both.{'\n'}
               • A new Thumbmaster (another 7) replaces the old one.{'\n'}
               • The game ends when the {ordinal(kingsToEnd)} King is drawn, or the deck runs out.{'\n'}
               • Your game saves automatically. Reopen the app to resume.

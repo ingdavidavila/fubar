@@ -37,7 +37,7 @@ If you add ads, analytics, accounts or online play, update the "No data collecte
 > • 7: Thumbmaster. Last to notice the thumb drinks.
 > • 8: Categories.
 > • 9: Rhyme.
-> • Jack and Queen: The guys or the girls drink.
+> • Jack and Queen: Male, female or everyone drinks.
 > • King: Waterfall.
 >
 > BUILT FOR THE TABLE
