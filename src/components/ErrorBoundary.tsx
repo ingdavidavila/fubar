@@ -43,9 +43,9 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 16 },
   title: { color: colors.accent, fontSize: 30, fontWeight: '900', textAlign: 'center' },
-  body: { color: colors.text, fontSize: 16, lineHeight: 24, textAlign: 'center' },
-  primary: { backgroundColor: colors.accent, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 36, alignSelf: 'stretch', alignItems: 'center' },
+  body: { color: colors.text, fontSize: 16, lineHeight: 24, textAlign: 'center', maxWidth: 520 },
+  primary: { backgroundColor: colors.accent, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 36, alignSelf: 'stretch', alignItems: 'center', maxWidth: 420, width: '100%' },
   primaryText: { color: colors.onAccent, fontSize: 18, fontWeight: '800' },
-  secondary: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 36, borderWidth: 1, borderColor: colors.accent2, alignSelf: 'stretch', alignItems: 'center' },
+  secondary: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 36, borderWidth: 1, borderColor: colors.accent2, alignSelf: 'stretch', alignItems: 'center', maxWidth: 420, width: '100%' },
   secondaryText: { color: colors.accent2, fontSize: 16, fontWeight: '700' },
 });

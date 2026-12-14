@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { CARD_ASPECT, CardBack, CardFace } from '../components/PlayingCard';
+import { gameLayout } from '../layout';
 import RulesModal from '../components/RulesModal';
 import { currentPlayer, drawCard } from '../engine/game';
 import { isSoundOn, onDrawStart, onReveal, setHapticsOn, setSoundOn } from '../feedback';
@@ -69,7 +70,7 @@ export default function GameScreen({
   };
   const flip = useRef(new Animated.Value(initialResult ? 1 : 0)).current;
   const { width: sw, height: sh } = useWindowDimensions();
-  const cardW = Math.min(sw - 100, (sh * 0.46) / CARD_ASPECT, 280);
+  const { tablet, sideBySide, cardW, contentMaxWidth } = gameLayout(sw, sh);
 
   const draw = () => {
     if (state.over) return;
@@ -91,7 +92,7 @@ export default function GameScreen({
   const hide = { backfaceVisibility: 'hidden' as const };
 
   return (
-    <View style={s.wrap}>
+    <View style={[s.wrap, contentMaxWidth ? { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' } : null]}>
       <View style={s.top}>
         <View style={s.left}>
           <Pressable onPress={onQuit}><Text style={s.link}>Quit</Text></Pressable>
@@ -107,7 +108,12 @@ export default function GameScreen({
       <RulesModal visible={rulesOpen} onClose={() => setRulesOpen(false)} kingsToEnd={state.config.kingsToEnd} />
       {thumb && <Text style={s.thumb}>👍 Thumbmaster: {thumb.name}</Text>}
 
-      <ScrollView contentContainerStyle={s.center}>
+      <ScrollView
+        contentContainerStyle={[
+          s.center,
+          sideBySide && { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 56 },
+        ]}
+      >
         <Pressable
           onPress={state.over ? undefined : draw}
           style={{ width: cardW, height: cardW * CARD_ASPECT, alignSelf: 'center' }}
@@ -126,15 +132,15 @@ export default function GameScreen({
           )}
         </Pressable>
         {result ? (
-          <Animated.View style={[s.info, { opacity: infoOpacity }]}>
-            <Text style={s.name}>{result.rule.name}</Text>
-            <Text style={s.desc}>{result.rule.description}</Text>
+          <Animated.View style={[s.info, tablet && s.infoTablet, { opacity: infoOpacity }]}>
+            <Text style={[s.name, tablet && s.nameTablet]}>{result.rule.name}</Text>
+            <Text style={[s.desc, tablet && s.descTablet]}>{result.rule.description}</Text>
             {describe(result).map((l, i) => (
-              <Text key={i} style={s.line}>{l}</Text>
+              <Text key={i} style={[s.line, tablet && s.lineTablet]}>{l}</Text>
             ))}
           </Animated.View>
         ) : (
-          <Text style={s.start}>Tap the deck to draw your first card.</Text>
+          <Text style={[s.start, tablet && { fontSize: 22 }, sideBySide && { maxWidth: 380 }]}>Tap the deck to draw your first card.</Text>
         )}
       </ScrollView>
 
@@ -164,6 +170,10 @@ const s = StyleSheet.create({
   name: { fontSize: 26, fontWeight: '900', color: colors.text },
   desc: { fontSize: 14, color: colors.muted, textAlign: 'center' },
   line: { fontSize: 18, fontWeight: '800', color: colors.accent, textAlign: 'center' },
+  infoTablet: { maxWidth: 460 },
+  nameTablet: { fontSize: 36 },
+  descTablet: { fontSize: 19, lineHeight: 27 },
+  lineTablet: { fontSize: 24 },
   btn: { backgroundColor: colors.accent, borderRadius: 14, padding: 20, alignItems: 'center' },
   btnText: { color: colors.onAccent, fontSize: 20, fontWeight: '800' },
 });

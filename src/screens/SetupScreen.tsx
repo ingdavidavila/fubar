@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import ReportModal from '../components/ReportModal';
 import RulesModal from '../components/RulesModal';
+import { CONTENT_MAX_WIDTH } from '../layout';
 import { getEntries } from '../reporter';
 import { RECOMMENDED_MIN_PLAYERS } from '../engine/game';
 import type { Group } from '../engine/types';
@@ -115,7 +116,7 @@ export default function SetupScreen({
 }
 
 const s = StyleSheet.create({
-  wrap: { padding: 20, paddingTop: 60, gap: 12 },
+  wrap: { padding: 20, paddingTop: 60, gap: 12, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   title: { color: colors.accent, fontSize: 56, fontWeight: '900', textAlign: 'center', letterSpacing: 4 },
   tag: { color: colors.accent2, textAlign: 'center', fontSize: 13, marginBottom: 8 },
   hint: { color: colors.muted, textAlign: 'center', marginBottom: 8 },

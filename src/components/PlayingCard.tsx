@@ -3,7 +3,8 @@ import { SUIT_SYMBOL } from '../engine/cards';
 import type { Card, Rank } from '../engine/types';
 import { colors } from '../theme';
 
-export const CARD_ASPECT = 1.4; // height / width, like a real poker card
+import { CARD_ASPECT } from '../layout';
+export { CARD_ASPECT };
 
 // Pip positions as [x, y] fractions of the pip area (0..1). Standard card layouts.
 const L = 0, C = 0.5, R = 1;

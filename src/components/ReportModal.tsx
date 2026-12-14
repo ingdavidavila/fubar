@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CONTENT_MAX_WIDTH } from '../layout';
 import { buildReport, clearEntries, shareReport } from '../reporter';
 import { colors } from '../theme';
 
@@ -56,7 +57,7 @@ export default function ReportModal({ visible, onClose }: { visible: boolean; on
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, paddingTop: 56, paddingHorizontal: 20, paddingBottom: 28, gap: 12 },
+  root: { flex: 1, backgroundColor: colors.bg, paddingTop: 56, paddingHorizontal: 20, paddingBottom: 28, gap: 12, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: colors.text, fontSize: 26, fontWeight: '900' },
   close: { color: colors.accent, fontSize: 18, fontWeight: '700' },

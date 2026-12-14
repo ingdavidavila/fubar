@@ -102,6 +102,8 @@ If you add ads, analytics, accounts or online play, update the "No data collecte
 
 Suggested phone sizes: Apple 6.9-inch (1320 x 2868) and 6.5-inch (1284 x 2778); Google Play 1080 x 1920 or larger.
 
+**iPad:** the app now supports iPad, so App Store Connect also requires iPad screenshots. Apple's iPad 13-inch size is 2064 x 2752 (portrait) or 2752 x 2064 (landscape); 2048 x 2732 is also accepted. The same five captions work. Google Play tablet screenshots are optional but help with tablet visibility (7-inch and 10-inch).
+
 ---
 
 ## Before you submit (to-do)

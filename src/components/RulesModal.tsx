@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CARD_RULES, RANKS } from '../engine/cards';
 import { DEFAULT_CONFIG } from '../engine/game';
+import { CONTENT_MAX_WIDTH } from '../layout';
 import { colors } from '../theme';
 
 /** Built from CARD_RULES, so the in-app rules can never drift from the game's actual cards. */
@@ -16,47 +17,49 @@ export default function RulesModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={s.root}>
-        <View style={s.header}>
-          <Text style={s.title}>How to play</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close rules">
-            <Text style={s.done}>Done</Text>
-          </Pressable>
+        <View style={s.column}>
+          <View style={s.header}>
+            <Text style={s.title}>How to play</Text>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close rules">
+              <Text style={s.done}>Done</Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={s.body}>
+            <Text style={s.h}>The basics</Text>
+            <Text style={s.p}>
+              Sit in a circle and pass the phone around. On your turn, tap the deck to draw a card and do what it says.
+              The app tells you who drinks, but the table decides who loses the mini-games.
+            </Text>
+
+            <Text style={s.h}>The cards</Text>
+            {RANKS.map((rank) => {
+              const rule = CARD_RULES[rank];
+              return (
+                <View key={rank} style={s.row}>
+                  <View style={s.badge}>
+                    <Text style={s.badgeText}>{rank}</Text>
+                  </View>
+                  <View style={s.rowText}>
+                    <Text style={s.name}>{rule.name}</Text>
+                    <Text style={s.desc}>{rule.description}</Text>
+                  </View>
+                </View>
+              );
+            })}
+
+            <Text style={s.h}>Good to know</Text>
+            <Text style={s.p}>
+              • Jack and Queen use the groups you pick in setup. Players set to “Other” skip both.{'\n'}
+              • A new Thumbmaster (another 7) replaces the old one.{'\n'}
+              • The game ends when the {ordinal(kingsToEnd)} King is drawn, or the deck runs out.{'\n'}
+              • Your game saves automatically. Reopen the app to resume.
+            </Text>
+
+            <Text style={s.legal}>
+              18+ only. Drink responsibly, know your limits, and never drink and drive. Skip a drink any time.
+            </Text>
+          </ScrollView>
         </View>
-        <ScrollView contentContainerStyle={s.body}>
-          <Text style={s.h}>The basics</Text>
-          <Text style={s.p}>
-            Sit in a circle and pass the phone around. On your turn, tap the deck to draw a card and do what it says.
-            The app tells you who drinks, but the table decides who loses the mini-games.
-          </Text>
-
-          <Text style={s.h}>The cards</Text>
-          {RANKS.map((rank) => {
-            const rule = CARD_RULES[rank];
-            return (
-              <View key={rank} style={s.row}>
-                <View style={s.badge}>
-                  <Text style={s.badgeText}>{rank}</Text>
-                </View>
-                <View style={s.rowText}>
-                  <Text style={s.name}>{rule.name}</Text>
-                  <Text style={s.desc}>{rule.description}</Text>
-                </View>
-              </View>
-            );
-          })}
-
-          <Text style={s.h}>Good to know</Text>
-          <Text style={s.p}>
-            • Jack and Queen use the groups you pick in setup. Players set to “Other” skip both.{'\n'}
-            • A new Thumbmaster (another 7) replaces the old one.{'\n'}
-            • The game ends when the {ordinal(kingsToEnd)} King is drawn, or the deck runs out.{'\n'}
-            • Your game saves automatically. Reopen the app to resume.
-          </Text>
-
-          <Text style={s.legal}>
-            18+ only. Drink responsibly, know your limits, and never drink and drive. Skip a drink any time.
-          </Text>
-        </ScrollView>
       </View>
     </Modal>
   );
@@ -69,6 +72,7 @@ function ordinal(n: number): string {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
+  column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   header: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: 20, paddingTop: 56, paddingBottom: 12,
