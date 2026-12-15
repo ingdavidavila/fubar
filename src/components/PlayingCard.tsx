@@ -88,7 +88,8 @@ export function CardFace({ card, width }: { card: Card; width: number }) {
                 position: 'absolute', color: ink, fontSize: size, lineHeight: size * 1.1, width: size * 1.2, textAlign: 'center',
                 left: area.x + x * (area.w - size * 1.2),
                 top: area.y + y * (area.h - size * 1.1),
-                transform: y > 0.5 ? [{ rotate: '180deg' }] : undefined,
+                // Always an array: switching between an array and undefined between cards crashes React Native's dev transform check.
+                transform: [{ rotate: y > 0.5 ? '180deg' : '0deg' }],
               }}
             >
               {sym}
